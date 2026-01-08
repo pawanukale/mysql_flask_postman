@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Management System</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 40px 20px;
+      animation: fadeIn 0.6s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      animation: slideDown 0.7s ease-out;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    h1 {
+      color: white;
+      font-size: 32px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-primary {
+      padding: 12px 28px;
+      background: white;
+      color: #667eea;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      animation: slideUp 0.8s ease-out;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    th {
+      padding: 16px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #e0e0e0;
+      transition: background 0.2s ease;
+    }
+
+    tbody tr:hover {
+      background: #f8f9fa;
+    }
+
+    td {
+      padding: 16px;
+      color: #333;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-edit,
+    .btn-delete {
+      padding: 6px 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-edit {
+      background: #4CAF50;
+      color: white;
+    }
+
+    .btn-edit:hover {
+      background: #45a049;
+      transform: scale(1.05);
+    }
+
+    .btn-delete {
+      background: #f44336;
+      color: white;
+    }
+
+    .btn-delete:hover {
+      background: #da190b;
+      transform: scale(1.05);
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 40px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      animation: slideUp 0.4s ease-out;
+      position: relative;
+    }
+
+    .modal-header {
+      margin-bottom: 30px;
+    }
+
+    .modal-header h2 {
+      color: #333;
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      font-size: 28px;
+      color: #999;
+      cursor: pointer;
+      background: none;
+      border: none;
+      transition: color 0.2s ease;
+    }
+
+    .close-btn:hover {
+      color: #333;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #555;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .btn-submit {
+      flex: 1;
+      padding: 14px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-cancel {
+      flex: 1;
+      padding: 14px;
+      background: #6c757d;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-cancel:hover {
+      background: #5a6268;
+      transform: translateY(-2px);
+    }
+
+    /* Alert Messages */
+    .alert {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 16px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      z-index: 2000;
+      animation: slideDown 0.4s ease-out;
+      max-width: 400px;
+    }
+
+    .alert-success {
+      background: #d4edda;
+      color: #155724;
+      border-left: 4px solid #28a745;
+    }
+
+    .alert-error {
+      background: #f8d7da;
+      color: #721c24;
+      border-left: 4px solid #dc3545;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #667eea;
+      font-size: 18px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 24px;
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn-primary {
+        width: 100%;
+      }
+
+      table {
+        font-size: 14px;
+      }
+
+      th, td {
+        padding: 12px 8px;
+      }
+
+      .modal-content {
+        padding: 30px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>Customer Management System</h1>
+      <button class="btn-primary" onclick="openModal()">
+        + Create New Customer
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="table-container">
+        <table id="customerTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>First Name</th>
+              <th>Last Name</th>
+              <th>Email</th>
+              <th>Address</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="customerTableBody">
+            <tr>
+              <td colspan="6" class="loading">Loading customers...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="customerModal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+      <div class="modal-header">
+        <h2 id="modalTitle">Create New Customer</h2>
+      </div>
+      <form id="customerForm" onsubmit="submitForm(event)">
+        <input type="hidden" id="customerId">
+        
+        <div class="form-group">
+          <label for="firstName">First Name *</label>
+          <input type="text" id="firstName" required 
+                 placeholder="Enter first name">
+        </div>
+
+        <div class="form-group">
+          <label for="lastName">Last Name *</label>
+          <input type="text" id="lastName" required 
+                 placeholder="Enter last name">
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address *</label>
+          <input type="email" id="email" required 
+                 placeholder="Enter email address">
+        </div>
+
+        <div class="form-group">
+          <label for="address">Address *</label>
+          <input type="text" id="address" required 
+                 placeholder="Enter address">
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" 
+                  onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn-submit" 
+                  id="submitBtn">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://127.0.0.1:5000';
+    let isEditMode = false;
+
+    // Fetch and display all customers
+    async function loadCustomers() {
+      try {
+        const response = await fetch(`${API_BASE}/get_customers`);
+        const result = await response.json();
+        
+        const tbody = document.getElementById('customerTableBody');
+        
+        if (result.status === 'success' && result.data.length > 0) {
+          tbody.innerHTML = result.data.map(customer => `
+            <tr>
+              <td>${customer.CustomerID}</td>
+              <td>${customer.FirstName}</td>
+              <td>${customer.LastName}</td>
+              <td>${customer.Email}</td>
+              <td>${customer.Address || 'N/A'}</td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn-edit" 
+                          onclick="editCustomer(${customer.CustomerID})">
+                    Edit
+                  </button>
+                  <button class="btn-delete" 
+                          onclick="deleteCustomer(${customer.CustomerID})">
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `).join('');
+        } else {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="empty-state">
+                <div class="empty-state-icon">📋</div>
+                <div>No customers found. Create your first customer!</div>
+              </td>
+            </tr>
+          `;
+        }
+      } catch (error) {
+        showAlert('Failed to load customers', 'error');
+        document.getElementById('customerTableBody').innerHTML = `
+          <tr>
+            <td colspan="6" class="empty-state">
+              <div>Error loading customers. Please try again.</div>
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    // Open modal for create
+    function openModal() {
+      isEditMode = false;
+      document.getElementById('modalTitle').innerText = 
+        'Create New Customer';
+      document.getElementById('customerForm').reset();
+      document.getElementById('customerId').value = '';
+      document.getElementById('submitBtn').innerText = 'Create Customer';
+      document.getElementById('customerModal').classList.add('active');
+    }
+
+    // Close modal
+    function closeModal() {
+      document.getElementById('customerModal').classList.remove('active');
+    }
+
+    // Edit customer
+    async function editCustomer(id) {
+      try {
+        const response = await fetch(`${API_BASE}/get_customer/${id}`);
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+          const customer = result.data;
+          isEditMode = true;
+          
+          document.getElementById('modalTitle').innerText = 
+            'Edit Customer';
+          document.getElementById('customerId').value = 
+            customer.CustomerID;
+          document.getElementById('firstName').value = 
+            customer.FirstName;
+          document.getElementById('lastName').value = 
+            customer.LastName;
+          document.getElementById('email').value = customer.Email;
+          document.getElementById('address').value = 
+            customer.Address || '';
+          document.getElementById('submitBtn').innerText = 
+            'Update Customer';
+          
+          document.getElementById('customerModal').classList.add('active');
+        }
+      } catch (error) {
+        showAlert('Failed to fetch customer details', 'error');
+      }
+    }
+
+    // Delete customer
+    async function deleteCustomer(id) {
+      if (!confirm('Are you sure you want to delete this customer?')) {
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `${API_BASE}/delete_customer/${id}`,
+          { method: 'DELETE' }
+        );
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+          showAlert('Customer deleted successfully!', 'success');
+          loadCustomers();
+        } else {
+          showAlert(result.message || 'Failed to delete customer', 'error');
+        }
+      } catch (error) {
+        showAlert('Failed to delete customer', 'error');
+      }
+    }
+
+    // Submit form (create or update)
+    async function submitForm(event) {
+      event.preventDefault();
+      
+      const customerId = document.getElementById('customerId').value;
+      const data = {
+        first_name: document.getElementById('firstName').value,
+        last_name: document.getElementById('lastName').value,
+        email: document.getElementById('email').value,
+        address: document.getElementById('address').value
+      };
+
+      try {
+        let url, method;
+        
+        if (isEditMode && customerId) {
+          url = `${API_BASE}/update_customer/${customerId}`;
+          method = 'PUT';
+        } else {
+          url = `${API_BASE}/create_customer`;
+          method = 'POST';
+        }
+
+        const response = await fetch(url, {
+          method: method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+          const message = isEditMode 
+            ? 'Customer updated successfully!' 
+            : 'Customer created successfully!';
+          showAlert(message, 'success');
+          closeModal();
+          loadCustomers();
+        } else {
+          showAlert(result.message || 'Operation failed', 'error');
+        }
+      } catch (error) {
+        showAlert('Failed to submit form', 'error');
+      }
+    }
+
+    // Show alert message
+    function showAlert(message, type) {
+      const existingAlert = document.querySelector('.alert');
+      if (existingAlert) {
+        existingAlert.remove();
+      }
+
+      const alert = document.createElement('div');
+      alert.className = `alert alert-${type}`;
+      alert.innerText = type === 'success' 
+        ? `✓ ${message}` 
+        : `✗ ${message}`;
+      document.body.appendChild(alert);
+
+      setTimeout(() => {
+        alert.remove();
+      }, 4000);
+    }
+
+    // Close modal on outside click
+    document.getElementById('customerModal').addEventListener('click', 
+      function(e) {
+        if (e.target === this) {
+          closeModal();
+        }
+      }
+    );
+
+    // Load customers on page load
+    window.addEventListener('load', loadCustomers);
+  </script>
+
+</body>
+</html>
